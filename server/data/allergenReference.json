@@ -1,0 +1,41 @@
+{
+  "allergens": {
+    "milk": {
+      "category": "dairy",
+      "keywords": ["milk", "dairy", "lactose", "whey", "casein", "cream", "butter", "cheese", "دودھ", "دہی"]
+    },
+    "egg": {
+      "category": "egg",
+      "keywords": ["egg", "eggs", "albumin", "انڈا", "انڈے"]
+    },
+    "peanut": {
+      "category": "nuts",
+      "keywords": ["peanut", "peanuts", "groundnut", "مونگ پھلی"]
+    },
+    "tree_nuts": {
+      "category": "nuts",
+      "keywords": ["almond", "cashew", "walnut", "pistachio", "hazelnut", "بادام", "کاجو", "اخروٹ", "پستہ"]
+    },
+    "gluten": {
+      "category": "gluten",
+      "keywords": ["wheat", "flour", "maida", "barley", "rye", "گندم", "میدہ"]
+    },
+    "soy": {
+      "category": "soy",
+      "keywords": ["soy", "soya", "soybean", "سویا"]
+    },
+    "shellfish": {
+      "category": "seafood",
+      "keywords": ["shrimp", "prawn", "crab", "shellfish", "جھینگا"]
+    }
+  },
+  "diabeticRisk": {
+    "highSugar": {
+      "keywords": [
+        "sugar", "sucrose", "glucose", "fructose", "corn syrup",
+        "high fructose corn syrup", "dextrose", "maltose", "honey",
+        "چینی", "شہد", "گلوکوز"
+      ]
+    }
+  }
+}

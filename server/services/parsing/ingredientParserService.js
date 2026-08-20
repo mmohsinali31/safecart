@@ -5,6 +5,24 @@ const reference = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../../data/allergenReference.json'), 'utf-8')
 );
 
+const isUrduText = (str) => /[\u0600-\u06FF]/.test(str);
+
+// Urdu words are space-separated even though letters within a word are visually joined,
+// so exact token matching avoids false positives like "چینی" (sugar) matching inside
+// "دارچینی" (cinnamon) — two unrelated words that happen to share letters.
+// English keeps substring matching on purpose, so compounds like "buttermilk" still
+// correctly match "milk" even though it's not a separately listed keyword.
+const containsKeyword = (text, keyword) => {
+  const lowerKeyword = keyword.toLowerCase();
+
+  if (isUrduText(keyword)) {
+    const tokens = text.split(/\s+/).filter(Boolean);
+    return tokens.includes(lowerKeyword);
+  }
+
+  return text.includes(lowerKeyword);
+};
+
 // Step A: split raw text into individual ingredient strings
 const splitIntoIngredients = (rawText) => {
   let cleaned = rawText
@@ -28,7 +46,7 @@ const tagIngredient = (ingredientText) => {
 
   for (const [allergenKey, allergenData] of Object.entries(reference.allergens)) {
     const isMatch = allergenData.keywords.some((keyword) =>
-      lowerText.includes(keyword.toLowerCase())
+      containsKeyword(lowerText, keyword)
     );
     if (isMatch) {
       matchedAllergens.push({ key: allergenKey, category: allergenData.category });
@@ -36,7 +54,7 @@ const tagIngredient = (ingredientText) => {
   }
 
   const isSugarMatch = reference.diabeticRisk.highSugar.keywords.some((keyword) =>
-    lowerText.includes(keyword.toLowerCase())
+    containsKeyword(lowerText, keyword)
   );
   if (isSugarMatch) diabeticRisk = true;
 

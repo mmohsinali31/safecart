@@ -40,6 +40,7 @@ const runAnalysisAgent = async (parsedIngredients, userProfile) => {
   while (response.functionCalls && response.functionCalls.length > 0 && iterations < MAX_ITERATIONS) {
     iterations++;
     const call = response.functionCalls[0];
+    console.log('🔧 Agent called tool:', call.name, 'with args:', call.args);
 
     const toolResult = await fetchIngredientInfo(call.args.ingredientName);
 

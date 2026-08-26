@@ -29,12 +29,9 @@ const saveProfile = async (req, res) => {
 const getProfile = async (req, res) => {
   try {
     const profile = await MedicalProfile.findOne({ user: req.userId });
-
-    if (!profile) {
-      return res.status(404).json({ message: 'No profile found' });
-    }
-
-    res.json(profile);
+    // no profile yet → sensible empty shape, not a 404 — lets the frontend
+    // render an editable blank form instead of special-casing "not found"
+    res.json(profile || { allergies: [], diabetic: false, otherConditions: [] });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

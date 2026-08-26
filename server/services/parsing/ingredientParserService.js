@@ -6,16 +6,25 @@ const reference = JSON.parse(
 );
 
 const isUrduText = (str) => /[\u0600-\u06FF]/.test(str);
+const normalizeSpaces = (str) => str.replace(/\s+/g, '');
 
 // Urdu words are space-separated even though letters within a word are visually joined,
 // so exact token matching avoids false positives like "چینی" (sugar) matching inside
-// "دارچینی" (cinnamon) — two unrelated words that happen to share letters.
-// English keeps substring matching on purpose, so compounds like "buttermilk" still
-// correctly match "milk" even though it's not a separately listed keyword.
-const containsKeyword = (text, keyword) => {
+// "دارچینی" (cinnamon). But OCR output isn't perfectly consistent call-to-call — it can
+// insert a stray space inside a compound word ("دار چینی" instead of "دارچینی"), which
+// would otherwise re-create the same false positive via a different path. The exceptions
+// list catches known compounds regardless of whether OCR joined or split them, by comparing
+// with all whitespace stripped from both sides.
+const containsKeyword = (text, keyword, exceptions = []) => {
   const lowerKeyword = keyword.toLowerCase();
 
   if (isUrduText(keyword)) {
+    const normalizedText = normalizeSpaces(text);
+    const isKnownException = exceptions.some(
+      (exception) => normalizedText === normalizeSpaces(exception.toLowerCase())
+    );
+    if (isKnownException) return false;
+
     const tokens = text.split(/\s+/).filter(Boolean);
     return tokens.includes(lowerKeyword);
   }
@@ -46,7 +55,7 @@ const tagIngredient = (ingredientText) => {
 
   for (const [allergenKey, allergenData] of Object.entries(reference.allergens)) {
     const isMatch = allergenData.keywords.some((keyword) =>
-      containsKeyword(lowerText, keyword)
+      containsKeyword(lowerText, keyword, allergenData.exceptions)
     );
     if (isMatch) {
       matchedAllergens.push({ key: allergenKey, category: allergenData.category });
@@ -54,7 +63,7 @@ const tagIngredient = (ingredientText) => {
   }
 
   const isSugarMatch = reference.diabeticRisk.highSugar.keywords.some((keyword) =>
-    containsKeyword(lowerText, keyword)
+    containsKeyword(lowerText, keyword, reference.diabeticRisk.highSugar.exceptions)
   );
   if (isSugarMatch) diabeticRisk = true;
 

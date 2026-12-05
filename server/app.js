@@ -10,5 +10,6 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/profile', require('./routes/profileRoutes'));
 app.use('/api/scan', require('./routes/scanRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+app.use('/api/products', require('./routes/productRoutes'));
 
 module.exports = app;
